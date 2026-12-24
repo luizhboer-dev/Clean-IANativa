@@ -43,9 +43,9 @@ internal static class ProcessTuning
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetProcessInformation(nint process, int kind, ref ThrottlingState state, int size);
 
-    [DllImport("winmm.dll", ExactSpelling = true)]
+    [DllImport("winmm.dll", EntryPoint = "timeBeginPeriod")]
     private static extern uint TimeBeginPeriod(uint period);
 
-    [DllImport("winmm.dll", ExactSpelling = true)]
+    [DllImport("winmm.dll", EntryPoint = "timeEndPeriod")]
     private static extern uint TimeEndPeriod(uint period);
 }
