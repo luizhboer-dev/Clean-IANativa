@@ -127,9 +127,17 @@ internal sealed class NativeSession : IDisposable
         foreach (var (down, key) in MouseButtons)
         {
             if ((packet.ButtonFlags & down) != 0)
+            {
                 Key(device, key, true);
+                if (key == "MouseRight") macros.IsAiming = true;
+                else if (key == "MouseLeft") macros.IsShooting = true;
+            }
             if ((packet.ButtonFlags & (down << 1)) != 0)
+            {
                 Key(device, key, false);
+                if (key == "MouseRight") macros.IsAiming = false;
+                else if (key == "MouseLeft") macros.IsShooting = false;
+            }
         }
     }
 

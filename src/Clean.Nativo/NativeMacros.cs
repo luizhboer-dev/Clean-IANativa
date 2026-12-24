@@ -128,6 +128,7 @@ internal sealed class NativeMacros
     public void Clear()
     {
         lock (heldLock) held.Clear();
+        IsAiming = IsShooting = false;
         pingStarted = doubleYStarted = slideDue = jumpStarted = dropStarted = null;
         doubleYRequested = dropRequested = stanceHeld = false;
         pingKeyDown = doubleYKeyDown = jumpKeyDown = false;
