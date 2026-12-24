@@ -81,38 +81,25 @@ internal sealed class InterceptionInput : IDisposable
                 if (device <= 10)
                 {
                     var key = MapKeyboard(target, stroke);
-                    bool native = isNativeKey(key.MappedKey);
-                    if (native || (!key.Down && heldByWindows.Remove(key.VirtualKey)))
+                    if (Native.Send(context, device, ref stroke, 1) != 1)
                     {
-                        if (Native.Send(context, device, ref stroke, 1) != 1)
-                        {
-                            onFailure("O Interception não conseguiu devolver uma tecla física.");
-                            break;
-                        }
+                        onFailure("O Interception não conseguiu devolver uma tecla física.");
+                        break;
                     }
-                    if (native)
-                        onNativeKey?.Invoke(device, key);
-                    else
-                        onKey(device, key);
+                    heldByWindows.Remove(key.VirtualKey);
+                    onKey(device, key);
                 }
                 else
                 {
-                    ushort nativeButtons = NativeMouseButtons(stroke.MouseState, isNativeKey);
-                    var forwarded = new Stroke { MouseState = nativeButtons, MouseInformation = stroke.MouseInformation };
-                    foreach (var (key, mask) in MouseReleases)
+                    if (Native.Send(context, device, ref stroke, 1) != 1)
                     {
-                        if ((stroke.MouseState & mask) != 0 && heldByWindows.Remove(key))
-                            forwarded.MouseState |= mask;
-                    }
-                    if (forwarded.MouseState != 0 && Native.Send(context, device, ref forwarded, 1) != 1)
-                    {
-                        onFailure("O Interception não conseguiu devolver um botão físico.");
+                        onFailure("O Interception não conseguiu devolver o mouse.");
                         break;
                     }
                     onMouse(device, new RawInput.Mouse
                     {
                         Flags = stroke.MouseFlags,
-                        ButtonFlags = (ushort)(stroke.MouseState & ~nativeButtons),
+                        ButtonFlags = stroke.MouseState,
                         WheelDelta = stroke.MouseWheel,
                         X = stroke.X,
                         Y = stroke.Y

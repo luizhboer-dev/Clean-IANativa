@@ -111,20 +111,15 @@ internal sealed class WindowsExclusiveInput : IDisposable
         int scan = Marshal.ReadInt32(data, 4);
         int flags = Marshal.ReadInt32(data, 8);
         bool up = (flags & 0x80) != 0;
-        bool wasHeld = previouslyHeld.Contains(vk);
+        if (up) previouslyHeld.Remove(vk);
         var key = new RawInput.Keyboard
         {
             VirtualKey = (ushort)vk,
             Code = (ushort)scan,
             Flags = (ushort)((up ? 1 : 0) | ((flags & 1) != 0 ? 2 : 0))
         };
-        if (isNativeKey(key.MappedKey))
-        {
-            onNativeKey?.Invoke(key);
-            return CallNextHookEx(0, code, message, data);
-        }
         onKey(key);
-        return up && wasHeld && previouslyHeld.Remove(vk) ? CallNextHookEx(0, code, message, data) : 1;
+        return CallNextHookEx(0, code, message, data);
     }
 
     private nint Mouse(int code, nint message, nint data)
@@ -133,7 +128,7 @@ internal sealed class WindowsExclusiveInput : IDisposable
             return CallNextHookEx(0, code, message, data);
 
         if (message == 0x0200)
-            return 1;
+            return CallNextHookEx(0, code, message, data);
 
         if (message == 0x020A)
         {
@@ -142,17 +137,16 @@ internal sealed class WindowsExclusiveInput : IDisposable
                 ButtonFlags = RawInput.Mouse.VerticalWheel,
                 WheelDelta = (short)(Marshal.ReadInt32(data, 8) >> 16)
             });
-            return 1;
+            return CallNextHookEx(0, code, message, data);
         }
 
         bool back = (message == 0x020B || message == 0x020C) && (Marshal.ReadInt32(data, 8) >> 16) == 1;
         var (button, mask, up) = ClassifyMouseMessage((int)message, back);
-        if (mask != 0 && isNativeKey(MouseKey(button)))
-            return CallNextHookEx(0, code, message, data);
         if (mask != 0)
             onButton(new RawInput.Mouse { ButtonFlags = mask });
+        if (up) previouslyHeld.Remove(button);
 
-        return up && previouslyHeld.Remove(button) ? CallNextHookEx(0, code, message, data) : 1;
+        return CallNextHookEx(0, code, message, data);
     }
 
     internal static (int Button, ushort Mask, bool Up) ClassifyMouseMessage(int message, bool back) => message switch
