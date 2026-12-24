@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Clean IA Nativo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+  <script src="ui.js" defer></script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="grid-fx" aria-hidden="true"></div>
+  <header class="titlebar" id="titlebar">
+    <div class="brand">
+      <img class="brand-icon" src="assets/clean-community.png" alt="">
+      <div class="brand-text"><b>CLEAN</b><span>IA NATIVO</span></div>
+    </div>
+    <div class="crumb">
+      <h1 id="page-title">Macros</h1>
+      <p id="session-status" aria-live="polite">Mouse e teclado nativos. Zero input lag.</p>
+    </div>
+    <div class="header-controls">
+      <button class="secondary optimized-toggle" id="optimized-toggle" type="button" aria-pressed="false" disabled title="Menor atraso e jogo em primeiro lugar."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l9-11.5h-6.5z"/></svg>Otimizado</button>
+      <button class="primary" id="activate-toggle" type="button" aria-pressed="false" disabled>Ativar</button>
+    </div>
+    <div class="window-buttons">
+      <button type="button" data-window="minimize" aria-label="Minimizar"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button type="button" data-window="maximize" aria-label="Maximizar"><svg viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1.6"/></svg></button>
+      <button type="button" data-window="close" class="close" aria-label="Fechar"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+    </div>
+  </header>
+  <aside class="sidebar">
+    <div class="side-label">Menu</div>
+    <nav class="side-nav" id="clean-nativo-dock" aria-label="Abas do Clean IA Nativo">
+      <span class="nav-indicator" aria-hidden="true"></span>
+      <button type="button" class="fps-tab-card active" data-tab="macros">
+        <svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M13 2.5L4.5 13.5h6.5l-1 8 9.5-11h-6.5l1-8z"></path>
+        </svg>
+        <span>Macros</span>
+      </button>
+      <button type="button" class="fps-tab-card" data-tab="entrada">
+        <svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <rect x="3" y="4.5" width="18" height="15" rx="4" stroke-opacity="0.75"></rect>
+          <path d="M7.5 12h6.5m0 0l-2.8-2.8m2.8 2.8l-2.8 2.8"></path>
+          <circle cx="17" cy="12" r="1.4" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <span>Entrada</span>
+      </button>
+      <button type="button" class="fps-tab-card" data-tab="ia">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8.5" stroke-opacity="0.75"></circle>
+          <circle cx="12" cy="12" r="3.2"></circle>
+          <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"></path>
+        </svg>
+        <span>IA Assist</span><em class="nav-tag">PRO</em>
+      </button>
+      <button type="button" class="fps-tab-card" data-tab="assistente">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="M7 12h3l2-4 2 8 2-4h2"/></svg>
+        <span>Clean Helper</span><em class="nav-tag" id="diagnostic-badge">LIVE</em>
+      </button>
+    </nav>
+    <div class="side-foot">
+      <div class="side-status" id="side-status"><span class="pulse"></span><div><b id="side-status-title">Inativo</b><small id="side-status-sub">Mouse e teclado nativos</small></div></div>
+    </div>
+  </aside>
+  <main>
+    <section class="panel tuning" id="macros" aria-labelledby="macros-title">
+      <header class="panel-header"><div><h2 id="macros-title">Macros nativos</h2><p>Executados via teclado e mouse enquanto a sessão está ativa e o jogo em foco.</p></div></header>
+      <form id="macros-form">
+        <div class="macro-pages" role="group" aria-label="Grupos de macros">
+          <button class="secondary" type="button" data-macro-group="combat" aria-pressed="true">Mira e combate</button>
+          <button class="secondary" type="button" data-macro-group="movement" aria-pressed="false">Movimento e ações</button>
+        </div>
+        <div class="macros-grid" id="macro-combat">
+          <fieldset>
+            <legend>Compensação de recuo</legend>
+            <label class="macro-toggle"><input name="recoil" type="checkbox"> Puxar o mouse para baixo enquanto atira</label>
+            <div class="macro-fields">
+              <label class="macro-slider" for="recoilVertical"><span>Para baixo <output for="recoilVertical">20</output></span><input id="recoilVertical" name="recoilVertical" type="range" min="0" max="100" value="20"></label>
+              <label class="macro-slider" for="recoilHorizontal"><span>Horizontal <output for="recoilHorizontal">0</output></span><input id="recoilHorizontal" name="recoilHorizontal" type="range" min="-100" max="100" value="0"></label>
+            </div>
+            <label class="macro-toggle"><input name="recoilAdsOnly" type="checkbox"> Exigir botão direito (mirar) também</label>
+          </fieldset>
+          <fieldset>
+            <legend>Auto Ping</legend>
+            <label class="macro-toggle"><input name="autoPing" type="checkbox"> Pressionar a tecla de ping enquanto atira</label>
+            <div class="macro-fields">
+              <label>Tecla de ping <select name="pingKey" data-macro-key="ArrowUp"></select></label>
+              <label class="macro-slider" for="pingIntervalMs"><span>Intervalo <output for="pingIntervalMs">740 ms</output></span><input id="pingIntervalMs" name="pingIntervalMs" type="range" min="100" max="3000" value="740"></label>
+            </div>
+            <label class="macro-toggle"><input name="pingAdsOnly" type="checkbox"> Exigir botão direito (mirar) também</label>
+          </fieldset>
+          <fieldset>
+            <legend>Rapid Fire</legend>
+            <label class="macro-toggle"><input name="rapidFire" type="checkbox"> Clicar repetidamente enquanto segurar o botão de tiro</label>
+            <div class="macro-fields">
+              <label class="macro-slider" for="rapidFireIntervalMs"><span>Intervalo <output for="rapidFireIntervalMs">50 ms</output></span><input id="rapidFireIntervalMs" name="rapidFireIntervalMs" type="range" min="10" max="500" value="50"></label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="macros-grid" id="macro-movement" hidden>
+          <fieldset>
+            <legend>Slide Cancel</legend>
+            <label class="macro-toggle"><input name="slideCancel" type="checkbox"> Enviar pulo após agachar</label>
+            <div class="macro-fields">
+              <label>Tecla de agachar <select name="crouchKey" data-macro-key="KeyC"></select></label>
+              <label>Tecla de pular <select name="jumpKey" data-macro-key="Space"></select></label>
+              <label class="macro-slider" for="slideDelayMs"><span>Atraso <output for="slideDelayMs">300 ms</output></span><input id="slideDelayMs" name="slideDelayMs" type="range" min="0" max="1000" value="300"></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Auto Jump</legend>
+            <label class="macro-toggle"><input name="autoJump" type="checkbox"> Repetir pulos enquanto segurar a tecla</label>
+            <div class="macro-fields">
+              <label>Tecla de pular <select name="autoJumpKey" data-macro-key="Space"></select></label>
+              <label class="macro-slider" for="jumpIntervalMs"><span>Intervalo <output for="jumpIntervalMs">300 ms</output></span><input id="jumpIntervalMs" name="jumpIntervalMs" type="range" min="80" max="1200" value="300"></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Paraquedas</legend>
+            <label class="macro-toggle"><input name="parachute" type="checkbox"> Aumentar a sensibilidade da IA enquanto segurar a tecla</label>
+            <div class="macro-fields">
+              <label>Atalho <select name="parachuteKey" data-macro-key="AltLeft"></select></label>
+              <label class="macro-slider" for="parachuteBoost"><span>Ganho extra (%) <output for="parachuteBoost">50</output></span><input id="parachuteBoost" name="parachuteBoost" type="range" min="1" max="100" value="50"></label>
+            </div>
+          </fieldset>
+        </div>
+        <footer class="tuning-actions"><p class="autosave-hint" id="macros-status">As alterações nas macros são salvas automaticamente.</p></footer>
+      </form>
+    </section>
+    <section class="panel" id="entrada" aria-labelledby="input-title" hidden>
+      <div class="input-summary">
+        <span id="native-title">Mouse e teclado nativos</span>
+        <label class="inventory-pause"><input type="checkbox" id="interface-motion" checked> Animar abas e ícones</label>
+        <span class="status"><span class="dot"></span><span id="source-status">Modo exclusivo selecionado</span></span>
+      </div>
+      <div class="input-panel">
+        <div><h2 id="input-title">Fonte de entrada</h2><p id="input-hint">Recomendado. Usa o Interception para capturar teclado e mouse. Sem o driver, usa a captura do Windows.</p></div>
+        <label class="input-mode" for="input-mode"><span>Modo de captura</span>
+          <select id="input-mode" aria-describedby="input-hint" disabled>
+            <option value="auto">Exclusivo automático</option>
+            <option value="windows">Exclusivo do Windows (sem Interception)</option>
+          </select>
+        </label>
+      </div>
+      <div class="native-keys optimized-panel">
+        <h3>Modo Otimizado <span id="optimized-state">Desligado</span></h3>
+        <p>Menor atraso e jogo em primeiro lugar. Ligue no botão Otimizado, no topo.</p>
+        <ul>
+          <li>A interface é suspensa durante o jogo e os avisos do Windows ficam ocultos.</li>
+          <li>Com a IA ligada: sem overlay, uma escala, um modelo e até 10% da GPU, depois do jogo. Ao puxar a mira, volta ao limite e à prioridade que você salvou.</li>
+        </ul>
+      </div>
+      <div class="automatic-panel">
+        <div>
+          <h3>Captura automática</h3>
+          <p id="automatic-hint">Captura o teclado quando o jogo esconde o cursor e libera quando o ponteiro volta. O apóstrofo pausa o automático.</p>
+          <label class="macro-toggle"><input id="automatic-enabled" type="checkbox" aria-describedby="automatic-hint" disabled> Ativar captura automática</label>
+        </div>
+        <div class="automatic-picker">
+          <label for="automatic-process">Jogo monitorado</label>
+          <select id="automatic-process" disabled><option value="">Selecione uma janela aberta</option></select>
+          <button class="secondary" type="button" id="automatic-refresh" disabled>Atualizar janelas</button>
+        </div>
+      </div>
+    </section>
+    <section class="panel tuning" id="ia" aria-labelledby="ia-title" hidden>
+      <header class="panel-header"><div><h2 id="ia-title">IA ASSIST</h2><p>A IA enxerga a tela com um modelo ONNX YOLO, marca os alvos e <strong>injeta deltas de mouse</strong> para o alvo mais próximo enquanto você mira/atira. Zero input lag no seu mouse.</p></div></header>
+      <div class="optimized-note" data-optimized-note hidden>Modo Otimizado ligado: overlay, multiescala, ensemble e gravação ficam desligados. A IA usa até 10% da GPU e, ao puxar a mira, volta ao limite e à prioridade salvos.</div>
+      <form id="ai-form">
+        <div class="macros-grid">
+          <fieldset>
+            <legend>Visão</legend>
+            <label class="macro-toggle"><input name="enabled" type="checkbox"> Ativar a visão da IA</label>
+            <div class="macro-fields">
+              <label>Modelo ONNX <small class="model-count" id="aiModelCount"></small>
+                <select name="modelPath" id="ai-model-path"></select>
+              </label>
+              <div class="model-actions">
+                <button type="button" id="aiImportModel">Importar ONNX</button>
+                <button type="button" id="aiReloadModels">Recarregar modelos</button>
+              </div>
+              <label class="macro-toggle"><input name="ensembleEnabled" type="checkbox"> Ensemble (vários modelos)</label>
+              <label class="ensemble-pick">Modelos do ensemble <small>Segure Ctrl pra marcar vários. Cada modelo a mais custa FPS.</small>
+                <select name="ensembleModels" id="ai-ensemble" multiple size="4"></select>
+              </label>
+              <label>Aceleração <select name="executionProvider"><option value="dml">DirectML (GPU)</option><option value="cpu">CPU</option></select></label>
+              <label>Prioridade de GPU <select name="gpuPriority"><option value="realtime">Tempo real</option><option value="high">Alta</option><option value="normal">Normal</option></select></label>
+            </div>
+            <p id="ai-status" class="autosave-hint">Selecione um modelo e ative para começar.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Detecção</legend>
+            <div class="macro-fields">
+              <label class="macro-slider" for="aiConfidence"><span>Confiança mínima <output for="aiConfidence">25%</output></span><input id="aiConfidence" name="confidence" type="range" min="5" max="95" value="25"></label>
+              <label class="macro-slider" for="aiNmsIou"><span>Fusão de caixas (IoU) <output for="aiNmsIou">45%</output></span><input id="aiNmsIou" name="nmsIou" type="range" min="10" max="90" value="45"></label>
+              <label class="macro-slider" for="aiCaptureSize"><span>Região capturada <output for="aiCaptureSize">640 px</output></span><input id="aiCaptureSize" name="captureSize" type="range" min="160" max="1280" step="16" value="640"></label>
+              <label class="macro-slider" for="aiMaxFps"><span>Limite de FPS <output for="aiMaxFps">60</output></span><input id="aiMaxFps" name="maxFps" type="range" min="10" max="240" value="60"></label>
+              <label class="macro-slider" for="aiGpuBudget"><span>Uso máx. da GPU <output for="aiGpuBudget">25%</output></span><input id="aiGpuBudget" name="gpuBudget" type="range" min="5" max="100" value="25"></label>
+            </div>
+            <p class="autosave-hint">Menos uso da GPU = mais FPS no jogo, IA enxerga menos vezes por segundo. 100% = sem limite.</p>
+            <label class="macro-toggle"><input name="multiScale" type="checkbox" checked> <span>Multiescala</span><span class="tip-src">Roda o modelo também no centro em resolução nativa: enxerga alvo longe perto da mira. Custa FPS.</span></label>
+            <label class="macro-toggle"><input name="falsePositiveFilter" type="checkbox" checked> <span>Anti falso positivo</span><span class="tip-src">Caixa fraca só vale se aparecer no mesmo lugar em 2-3 frames seguidos.</span></label>
+            <div class="macro-fields">
+              <label class="macro-slider" for="aiConfirmScore"><span>Nota que passa direto <output for="aiConfirmScore">45%</output></span><input id="aiConfirmScore" name="confirmScore" type="range" min="10" max="95" value="45"></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Overlay</legend>
+            <label class="macro-toggle"><input name="showOverlay" type="checkbox" checked> Mostrar overlay na tela</label>
+            <label class="macro-toggle"><input name="showBoxes" type="checkbox" checked> Desenhar caixas dos alvos</label>
+            <label class="macro-toggle"><input name="showFovRing" type="checkbox" checked> Desenhar anel de FOV</label>
+            <label class="fov-color" for="aiFovColor"><span>Cor do anel</span><input id="aiFovColor" name="fovColor" type="color" value="#5ac8ff"><output for="aiFovColor">#5AC8FF</output></label>
+            <div class="macro-fields"><label class="macro-slider" for="aiFovRadius"><span>Raio do FOV <output for="aiFovRadius">180 px</output></span><input id="aiFovRadius" name="fovRadius" type="range" min="20" max="800" value="180"></label></div>
+            <label class="macro-toggle"><input name="autoFov" type="checkbox"> <span>FOV automático</span><span class="tip-src">O anel fecha no tamanho do inimigo que a IA travou.</span></label>
+            <div class="macro-fields"><label class="macro-slider" for="aiAutoFovScale"><span>Folga do FOV automático <output for="aiAutoFovScale">100%</output></span><input id="aiAutoFovScale" name="autoFovScale" type="range" min="50" max="200" value="100"></label></div>
+          </fieldset>
+          <fieldset>
+            <legend>Puxão de mira</legend>
+            <label class="macro-toggle"><input name="aimEnabled" type="checkbox"> Ativar injeção de mouse pela IA</label>
+            <div class="macro-fields">
+              <label>Ativar quando <select name="aimActivation"><option value="ads">Mirando (botão direito)</option><option value="fire">Atirando (botão esquerdo)</option><option value="both">Mirando e atirando</option><option value="always">Sempre</option></select></label>
+              <label class="macro-slider" for="aiForce"><span>Força <output for="aiForce">75%</output></span><input id="aiForce" name="aimForce" type="range" min="0" max="200" value="75"></label>
+              <label class="macro-toggle"><input name="aimDynamic" type="checkbox"> <span>Força dinâmica</span><span class="tip-src">A força sobe sozinha quando você mexe forte indo pro alvo.</span></label>
+              <label class="macro-slider" for="aiForceMax"><span>Força máxima <output for="aiForceMax">150%</output></span><input id="aiForceMax" name="aimForceMax" type="range" min="0" max="200" value="150"></label>
+              <label class="macro-slider" for="aiSmooth"><span>Suavidade <output for="aiSmooth">45%</output></span><input id="aiSmooth" name="aimSmooth" type="range" min="0" max="100" value="45"></label>
+              <label class="macro-slider" for="aiHeadBias"><span>Mira na cabeça <output for="aiHeadBias">25%</output></span><input id="aiHeadBias" name="aimHeadBias" type="range" min="0" max="60" value="25"></label>
+            </div>
+            <p class="autosave-hint">A IA injeta deltas de mouse diretamente, sem controle virtual. Latência mínima.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Amostras (treino da IA)</legend>
+            <label class="macro-toggle"><input name="recordSamples" type="checkbox"> Gravar o que a IA vê</label>
+            <label class="macro-toggle"><input name="recordOnlyAiming" type="checkbox" checked> Só mirando (botão direito)</label>
+            <div class="model-actions"><button type="button" id="aiOpenSamples">Abrir pasta de amostras</button></div>
+          </fieldset>
+          <fieldset>
+            <legend>Status</legend>
+            <div class="ai-readout">
+              <div><span class="ai-metric" id="ai-fps">0</span><span class="ai-metric-label">FPS</span></div>
+              <div><span class="ai-metric" id="ai-count">0</span><span class="ai-metric-label">Alvos</span></div>
+            </div>
+            <p class="autosave-hint">As alterações da IA são salvas automaticamente.</p>
+          </fieldset>
+        </div>
+      </form>
+    </section>
+    <section class="panel diagnostic-panel" id="assistente" aria-labelledby="diagnostic-title" hidden>
+      <header class="panel-header"><div><h2 id="diagnostic-title">Clean Helper</h2><p>Diagnóstico passivo de entrada e comportamento da IA.</p></div><span class="counter" id="diagnostic-status">Aguardando sinais</span></header>
+      <div class="diagnostic-toolbar">
+        <label class="macro-toggle"><input id="diagnostic-enabled" type="checkbox" checked> Monitorar problemas</label>
+        <label class="macro-toggle"><input id="diagnostic-notifications" type="checkbox" checked> Avisos durante o jogo</label>
+        <button class="secondary" type="button" id="diagnostic-copy">Copiar diagnóstico</button>
+      </div>
+      <div class="diagnostic-metrics" aria-label="Métricas observadas">
+        <div><span>Visão medida</span><b id="diagnostic-vision">—</b><small>FPS da IA, não do jogo</small></div>
+        <div><span>Inferência média</span><b id="diagnostic-inference">—</b><small>Custo de processar o modelo por quadro</small></div>
+      </div>
+      <div class="diagnostic-toolbar">
+        <div class="macro-pages" role="group" aria-label="Diagnósticos"><button class="secondary" type="button" data-diagnostic-view="issues" aria-pressed="true">Sinais atuais</button><button class="secondary" type="button" data-diagnostic-view="history" aria-pressed="false">Histórico da sessão</button></div>
+        <button class="secondary" type="button" id="diagnostic-clear">Limpar histórico</button>
+      </div>
+      <div class="diagnostic-list" id="diagnostic-issues" aria-live="polite"><p class="diagnostic-empty">Ative a sessão para coletar sinais.</p></div>
+      <div class="diagnostic-list" id="diagnostic-history" hidden></div>
+      <p class="diagnostic-footnote">Análise local por janelas de 2 s; avisos repetidos exigem persistência.</p>
+    </section>
+    <aside class="diagnostic-toast" id="diagnostic-toast" role="status" hidden>
+      <header><b>Clean Helper</b><button type="button" id="diagnostic-toast-close" aria-label="Fechar aviso">×</button></header>
+      <strong id="diagnostic-toast-title"></strong><p id="diagnostic-toast-suggestion"></p>
+      <button class="secondary" type="button" id="diagnostic-toast-open">Ver evidências</button>
+    </aside>
+    <output id="notice" class="notice" aria-live="polite" hidden></output>
+  </main>
+</div>
+<div class="tooltip" id="ui-tooltip" role="tooltip" hidden></div>
+</body>
+</html>
